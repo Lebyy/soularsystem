@@ -6,7 +6,9 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:scripts": "tsc -p tsconfig.scripts.json",
+    "run:insta": "npm run build:scripts && node dist/insta.js"
   },
   "dependencies": {
     "@clerk/nextjs": "^6.33.0",

@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Allow emitting javascript files
+    "noEmit": false,
+    // Place output files in a 'dist' folder
+    "outDir": "dist",
+    // Use CommonJS modules for standalone scripts for broad compatibility
+    "module": "CommonJS"
+  },
+  // Only include the files in the 'src' directory that are not part of the Next.js app
+  "include": ["src/insta.ts", "src/whatsapp.js"]
+}
