@@ -8,14 +8,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:from-purple-600 hover:to-pink-600 shadow-purple-500/25",
-        destructive: "bg-gradient-to-r from-red-500 to-orange-500 text-white hover:from-red-600 hover:to-orange-600 shadow-red-500/25",
-        outline: "border-2 border-purple-500 bg-transparent text-purple-600 hover:bg-purple-50 hover:text-purple-700",
-        secondary: "bg-gradient-to-r from-blue-500 to-cyan-500 text-white hover:from-blue-600 hover:to-cyan-600 shadow-blue-500/25",
-        ghost: "hover:bg-purple-100 hover:text-purple-900 text-purple-600",
-        link: "text-purple-600 underline-offset-4 hover:underline",
-        success: "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 shadow-green-500/25",
-        warning: "bg-gradient-to-r from-yellow-500 to-orange-500 text-white hover:from-yellow-600 hover:to-orange-600 shadow-yellow-500/25",
+        default: "bg-gradient-to-r from-[hsl(var(--cosmic-primary))] to-[hsl(var(--cosmic-secondary))] text-white hover:opacity-90 shadow-[hsl(var(--cosmic-primary))]/25",
+        destructive: "bg-gradient-to-r from-destructive to-[hsl(var(--cosmic-tertiary))] text-destructive-foreground hover:opacity-90 shadow-destructive/25",
+        outline: "border-2 border-[hsl(var(--cosmic-primary))] bg-transparent text-[hsl(var(--cosmic-primary))] hover:bg-[hsl(var(--cosmic-primary))]/10 hover:text-[hsl(var(--cosmic-primary))]",
+        secondary: "bg-gradient-to-r from-[hsl(var(--cosmic-galaxy))] to-[hsl(var(--cosmic-tail))] text-white hover:opacity-90 shadow-[hsl(var(--cosmic-galaxy))]/25",
+        ghost: "hover:bg-[hsl(var(--cosmic-primary))]/10 hover:text-[hsl(var(--cosmic-primary))] text-[hsl(var(--cosmic-primary))]",
+        link: "text-[hsl(var(--cosmic-primary))] underline-offset-4 hover:underline",
+        success: "bg-gradient-to-r from-[hsl(var(--cosmic-nebula))] to-[hsl(var(--cosmic-galaxy))] text-white hover:opacity-90 shadow-[hsl(var(--cosmic-nebula))]/25",
+        warning: "bg-gradient-to-r from-[hsl(var(--cosmic-star))] to-[hsl(var(--cosmic-tertiary))] text-white hover:opacity-90 shadow-[hsl(var(--cosmic-star))]/25",
       },
       size: {
         default: "h-12 px-6 py-3",

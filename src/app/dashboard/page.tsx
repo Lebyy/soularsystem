@@ -115,7 +115,7 @@ export default function Dashboard() {
                     </div>
                     <h3 className="text-2xl font-bold text-foreground mb-2 font-head">Call Active</h3>
                     <p className="text-muted-foreground mb-6">You're connected with our AI support</p>
-                    <Button onClick={endCall} variant="secondary" size="lg" className="bg-red-500 hover:bg-red-600 text-white border-red-700">
+                    <Button onClick={endCall} variant="secondary" size="lg" className="bg-destructive hover:bg-destructive/90 text-destructive-foreground border-destructive">
                       <MicOff className="w-5 h-5 mr-2" />
                       End Call
                     </Button>
@@ -197,15 +197,15 @@ export default function Dashboard() {
             </div>
 
             {/* Emergency Support */}
-            <div className="retro-card bg-red-100 border-red-500">
-              <div className="p-6 border-b-2 border-red-500">
-                <h2 className="text-xl font-bold text-red-700 font-head">Emergency Support 🚨</h2>
+            <div className="retro-card bg-destructive/10 border-destructive">
+              <div className="p-6 border-b-2 border-destructive">
+                <h2 className="text-xl font-bold text-destructive font-head">Emergency Support 🚨</h2>
               </div>
               <div className="p-6">
-                <p className="text-red-600 text-sm mb-4">
+                <p className="text-destructive/80 text-sm mb-4">
                   If you're in crisis, please reach out immediately:
                 </p>
-                <Button variant="secondary" className="w-full bg-red-500 hover:bg-red-600 text-white border-red-700">
+                <Button variant="secondary" className="w-full bg-destructive hover:bg-destructive/90 text-destructive-foreground border-destructive">
                   Emergency Hotline: 988
                 </Button>
               </div>
