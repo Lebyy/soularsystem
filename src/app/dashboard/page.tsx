@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import { useUser, UserButton } from '@clerk/nextjs';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/retroui/Button';
+import { Input } from '@/components/retroui/Input';
+
 import { Phone, Heart, Brain, History, Settings, PhoneCall, Mic, MicOff } from 'lucide-react';
 import Link from 'next/link';
 import toast from 'react-hot-toast';
@@ -41,20 +42,18 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+    <div className="min-h-screen bg-background">
       {/* Navigation */}
-      <nav className="flex items-center justify-between p-6 bg-white/80 backdrop-blur-sm border-b border-purple-200">
+      <nav className="flex items-center justify-between p-6 bg-white border-b-4 border-black">
         <Link href="/" className="flex items-center space-x-2">
-          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-            <Heart className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <Heart className="w-8 h-8 text-primary" />
+          <span className="text-2xl font-bold text-foreground font-head">
             MindFriend
           </span>
         </Link>
         
         <div className="flex items-center space-x-4">
-          <span className="text-gray-600">Welcome, {user?.firstName}! 👋</span>
+          <span className="text-muted-foreground font-head">Welcome, {user?.firstName}! 👋</span>
           <UserButton afterSignOutUrl="/" />
         </div>
       </nav>
@@ -62,10 +61,10 @@ export default function Dashboard() {
       <div className="p-6 max-w-7xl mx-auto">
         {/* Welcome Section */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <h1 className="text-4xl font-bold mb-2 text-foreground font-head">
             Your Wellness Dashboard 🌟💖
           </h1>
-          <p className="text-gray-600 text-lg">
+          <p className="text-muted-foreground text-lg">
             Take care of your mental health with AI-powered support
           </p>
         </div>
@@ -73,157 +72,144 @@ export default function Dashboard() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Call Interface */}
           <div className="lg:col-span-2">
-            <Card className="mb-8">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Phone className="w-6 h-6" />
-                  Voice Call Support 💬
-                </CardTitle>
-                <CardDescription>
-                  Connect with AI-powered emotional support in Bengali or English
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+            <div className="retro-card h-full">
+              <div className="p-6 border-b-2 border-black">
+                <h2 className="text-xl font-bold text-foreground mb-2 font-head flex items-center gap-2">
+                  <PhoneCall className="w-6 h-6" />
+                  AI Voice Support 📞
+                </h2>
+                <p className="text-muted-foreground">
+                  Connect with our AI-powered mental health support system
+                </p>
+              </div>
+              <div className="p-6">
                 {!isCallActive ? (
-                  <div className="space-y-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Phone Number
-                      </label>
-                      <input
+                  <div className="text-center py-12">
+                    <div className="w-32 h-32 bg-primary border-4 border-black rounded-full flex items-center justify-center mx-auto mb-6 retro-shadow">
+                      <Phone className="w-16 h-16 text-primary-foreground" />
+                    </div>
+                    <h3 className="text-2xl font-bold text-foreground mb-4 font-head">Ready to Connect?</h3>
+                    <p className="text-muted-foreground mb-6">
+                      Start a conversation with our AI mental health companion
+                    </p>
+                    
+                    <div className="max-w-md mx-auto mb-6">
+                      <Input
                         type="tel"
+                        placeholder="Enter your phone number"
                         value={phoneNumber}
                         onChange={(e) => setPhoneNumber(e.target.value)}
-                        placeholder="+1 (555) 123-4567"
-                        className="w-full px-4 py-3 border-2 border-purple-200 rounded-xl focus:border-purple-400 focus:outline-none transition-colors"
+                        className="text-center text-lg font-head border-black focus:border-primary bg-background text-foreground"
                       />
                     </div>
                     
-                    <div className="grid md:grid-cols-2 gap-4">
-                      <Button 
-                        onClick={initiateCall}
-                        size="lg" 
-                        className="w-full"
-                        disabled={!phoneNumber}
-                      >
-                        <PhoneCall className="w-5 h-5 mr-2" />
-                        Start Call in English
-                      </Button>
-                      <Button 
-                        onClick={initiateCall}
-                        variant="secondary" 
-                        size="lg" 
-                        className="w-full"
-                        disabled={!phoneNumber}
-                      >
-                        <PhoneCall className="w-5 h-5 mr-2" />
-                        বাংলায় কল করুন
-                      </Button>
-                    </div>
+                    <Button onClick={initiateCall} size="lg" className="px-12 retro-button">
+                      <Phone className="w-5 h-5 mr-2" />
+                      Start Call
+                    </Button>
                   </div>
                 ) : (
-                  <div className="text-center py-8">
-                    <div className="w-24 h-24 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-                      <Mic className="w-12 h-12 text-white" />
+                  <div className="text-center py-12">
+                    <div className="w-24 h-24 bg-secondary border-4 border-black rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse retro-shadow">
+                      <Mic className="w-12 h-12 text-secondary-foreground" />
                     </div>
-                    <h3 className="text-2xl font-bold text-gray-800 mb-2">Call Active</h3>
-                    <p className="text-gray-600 mb-6">You're connected with our AI support</p>
-                    <Button onClick={endCall} variant="destructive" size="lg">
+                    <h3 className="text-2xl font-bold text-foreground mb-2 font-head">Call Active</h3>
+                    <p className="text-muted-foreground mb-6">You're connected with our AI support</p>
+                    <Button onClick={endCall} variant="secondary" size="lg" className="bg-red-500 hover:bg-red-600 text-white border-red-700">
                       <MicOff className="w-5 h-5 mr-2" />
                       End Call
                     </Button>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Emotional Insights */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+            <div className="retro-card mb-6">
+              <div className="p-6 border-b-2 border-black">
+                <h2 className="text-xl font-bold text-foreground mb-2 font-head flex items-center gap-2">
                   <Brain className="w-6 h-6" />
                   Your Emotional Journey 🌱
-                </CardTitle>
-                <CardDescription>
+                </h2>
+                <p className="text-muted-foreground">
                   Track your emotional patterns and growth over time
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid md:grid-cols-3 gap-4">
-                  <div className="text-center p-4 bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl">
+                </p>
+              </div>
+              <div className="p-6">
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="text-center p-4 bg-primary border-2 border-black rounded-lg retro-shadow-sm">
                     <div className="text-3xl mb-2">😊</div>
-                    <div className="font-semibold text-green-700">Happy</div>
-                    <div className="text-sm text-green-600">65% this week</div>
+                    <p className="text-sm font-semibold text-primary-foreground font-head">Happy</p>
+                    <p className="text-xs text-primary-foreground">Today</p>
                   </div>
-                  <div className="text-center p-4 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-xl">
+                  <div className="text-center p-4 bg-secondary border-2 border-black rounded-lg retro-shadow-sm">
                     <div className="text-3xl mb-2">😌</div>
-                    <div className="font-semibold text-blue-700">Calm</div>
-                    <div className="text-sm text-blue-600">25% this week</div>
+                    <p className="text-sm font-semibold text-secondary-foreground font-head">Calm</p>
+                    <p className="text-xs text-secondary-foreground">Yesterday</p>
                   </div>
-                  <div className="text-center p-4 bg-gradient-to-r from-yellow-100 to-orange-100 rounded-xl">
-                    <div className="text-3xl mb-2">😔</div>
-                    <div className="font-semibold text-yellow-700">Stressed</div>
-                    <div className="text-sm text-yellow-600">10% this week</div>
+                  <div className="text-center p-4 bg-accent border-2 border-black rounded-lg retro-shadow-sm">
+                    <div className="text-3xl mb-2">💪</div>
+                    <p className="text-sm font-semibold text-accent-foreground font-head">Strong</p>
+                    <p className="text-xs text-accent-foreground">This Week</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
 
           {/* Sidebar */}
           <div className="space-y-6">
             {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions ⚡</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
+            <div className="retro-card">
+              <div className="p-6 border-b-2 border-black">
+                <h2 className="text-xl font-bold text-foreground font-head">Quick Actions ⚡</h2>
+              </div>
+              <div className="p-6 space-y-3">
+                <Button variant="outline" className="w-full justify-start font-head">
                   <History className="w-4 h-4 mr-2" />
                   Call History
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start font-head">
                   <Settings className="w-4 h-4 mr-2" />
                   Settings
                 </Button>
-                <Button variant="outline" className="w-full justify-start">
+                <Button variant="outline" className="w-full justify-start font-head">
                   <Heart className="w-4 h-4 mr-2" />
                   Wellness Tips
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Daily Affirmation */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-white">Daily Affirmation ✨</CardTitle>
-                <CardDescription className="text-white/80">
+            <div className="retro-card bg-primary">
+              <div className="p-6 border-b-2 border-black">
+                <h2 className="text-xl font-bold text-primary-foreground font-head">Daily Affirmation ✨</h2>
+                <p className="text-primary-foreground/80">
                   "Today I am taking care of my mental health and being kind to myself."
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600 italic text-center">
+                </p>
+              </div>
+              <div className="p-6 bg-background border-2 border-black rounded-b-lg">
+                <p className="text-muted-foreground italic text-center">
                   "You are stronger than you think, braver than you feel, and more loved than you know."
                 </p>
                 <div className="text-center mt-4 text-2xl">🪷</div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Emergency Support */}
-            <Card className="border-red-200 bg-red-50">
-              <CardHeader>
-                <CardTitle className="text-red-700">Emergency Support 🚨</CardTitle>
-              </CardHeader>
-              <CardContent>
+            <div className="retro-card bg-red-100 border-red-500">
+              <div className="p-6 border-b-2 border-red-500">
+                <h2 className="text-xl font-bold text-red-700 font-head">Emergency Support 🚨</h2>
+              </div>
+              <div className="p-6">
                 <p className="text-red-600 text-sm mb-4">
                   If you're in crisis, please reach out immediately:
                 </p>
-                <Button variant="destructive" className="w-full">
-                  <Phone className="w-4 h-4 mr-2" />
-                  Crisis Hotline
+                <Button variant="secondary" className="w-full bg-red-500 hover:bg-red-600 text-white border-red-700">
+                  Emergency Hotline: 988
                 </Button>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </div>
         </div>
       </div>
