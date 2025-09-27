@@ -31,9 +31,9 @@ export default function RootLayout({
 }>) {
   return (
     <ClerkProvider>
-      <html lang="en">
+      <html lang="en" className="h-full">
         <body
-          className={`${archivoBlack.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground min-h-screen`}
+          className={`${archivoBlack.variable} ${spaceGrotesk.variable} font-sans antialiased bg-background text-foreground h-full`}
         >
           {children}
           <Toaster 
@@ -41,10 +41,26 @@ export default function RootLayout({
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'linear-gradient(135deg, hsl(var(--cosmic-primary)) 0%, hsl(var(--cosmic-secondary)) 100%)',
-                color: 'white',
+                background: 'hsl(var(--card))',
+                color: 'hsl(var(--card-foreground))',
+                border: '2px solid hsl(var(--border))',
                 borderRadius: '12px',
                 fontWeight: '600',
+                boxShadow: '0 4px 12px hsl(var(--border) / 0.15)',
+              },
+              success: {
+                style: {
+                  background: 'hsl(var(--primary))',
+                  color: 'hsl(var(--primary-foreground))',
+                  border: '2px solid hsl(var(--border))',
+                },
+              },
+              error: {
+                style: {
+                  background: 'hsl(var(--destructive))',
+                  color: 'hsl(var(--destructive-foreground))',
+                  border: '2px solid hsl(var(--border))',
+                },
               },
             }}
           />
