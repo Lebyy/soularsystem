@@ -8,6 +8,7 @@ import { Phone, Heart, Brain, History, Settings, PhoneCall, Mic, MicOff, Star, S
 import Link from 'next/link';
 import toast from 'react-hot-toast';
 import { PathwayCallInterface } from '@/components/pathway-call-interface';
+import PersonaDataManager from '@/components/dashboard/PersonaDataManager';
 
 export default function Dashboard() {
   const { user, isLoaded } = useUser();
@@ -270,66 +271,13 @@ export default function Dashboard() {
 
           {activeSection === 'personas' && (
             <div className="flex justify-center items-start min-h-full">
-              <div className="w-full max-w-2xl">
+              <div className="w-full max-w-6xl">
                 <div className="text-center mb-8">
-                  <h2 className="text-2xl font-bold text-foreground font-head">Your Galactic Persona</h2>
-                  <p className="text-muted-foreground">
-                    {persona ? "Welcome back, cosmic soul! Got something more to share?" : "Create your unique cosmic identity and soul essence"}
-                  </p>
+                  <h2 className="text-3xl font-bold text-foreground font-head mb-3">Galactic Personas</h2>
+                  <p className="text-muted-foreground text-lg">Manage your cosmic identity and soul essence data</p>
+                  <div className="w-24 h-1 bg-gradient-to-r from-primary to-secondary mx-auto mt-4 rounded-full"></div>
                 </div>
-
-              {persona ? (
-                <div className="max-w-md mx-auto">
-                  <div className="retro-card">
-                    <div className="p-8 text-center">
-                      <div className="w-20 h-20 bg-primary border-4 border-border rounded-full flex items-center justify-center mx-auto mb-6 retro-shadow">
-                        <User className="w-10 h-10 text-primary-foreground" />
-                      </div>
-                      <h3 className="text-xl font-bold text-foreground font-head mb-2">{persona.name}</h3>
-                      <p className="text-muted-foreground mb-4">{persona.type}</p>
-                      <div className="flex items-center justify-center gap-2 mb-6">
-                        <div className={`w-3 h-3 rounded-full ${persona.status === 'Active' ? 'bg-green-500' : 'bg-gray-400'}`} />
-                        <span className="text-sm text-muted-foreground">{persona.status}</span>
-                      </div>
-                      <div className="text-xs text-muted-foreground mb-6">
-                        Awakened: {new Date(persona.createdAt).toLocaleDateString()}
-                      </div>
-                      <div className="flex gap-3 justify-center">
-                        <Button onClick={createPersona} className="retro-button">
-                          <Sparkles className="w-4 h-4 mr-2" />
-                          Evolve Persona
-                        </Button>
-                        <Button
-                          onClick={deletePersona}
-                          variant="secondary"
-                          className="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-                        >
-                          <Trash2 className="w-4 h-4 mr-2" />
-                          Dissolve
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="max-w-md mx-auto text-center">
-                  <div className="retro-card">
-                    <div className="p-8">
-                      <div className="w-20 h-20 bg-secondary border-4 border-border rounded-full flex items-center justify-center mx-auto mb-6 retro-shadow">
-                        <Plus className="w-10 h-10 text-secondary-foreground" />
-                      </div>
-                      <h3 className="text-xl font-bold text-foreground font-head mb-4">Awaken Your Cosmic Self</h3>
-                      <p className="text-muted-foreground mb-6">
-                        Create your unique galactic persona to begin your journey of self-discovery and cosmic connection.
-                      </p>
-                      <Button onClick={createPersona} size="lg" className="retro-button">
-                        <Star className="w-5 h-5 mr-2" />
-                        Create Your Persona
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              )}
+                <PersonaDataManager />
               </div>
             </div>
           )}

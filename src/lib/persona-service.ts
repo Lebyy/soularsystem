@@ -356,6 +356,30 @@ export class PersonaService {
       arrayFilters: [{ 'elem.processed': false }]
     });
   }
+
+  /**
+   * Get full persona object by userId and phoneNumber
+   */
+  static async getPersona(userId: string, phoneNumber?: string): Promise<IPersona | null> {
+    await connectDB();
+    
+    const query = phoneNumber 
+      ? { $or: [{ userId }, { phoneNumber }] }
+      : { userId };
+    
+    const persona = await Persona.findOne(query);
+    return persona;
+  }
+
+  /**
+   * Get full persona object by personaId
+   */
+  static async getPersonaById(personaId: string): Promise<IPersona | null> {
+    await connectDB();
+    
+    const persona = await Persona.findById(personaId);
+    return persona;
+  }
 }
 
 export default PersonaService;

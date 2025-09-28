@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import { BlandAI } from '@/lib/bland-ai';
+import { blandAI } from '@/lib/bland-ai';
 
 export async function POST(request: NextRequest) {
   try {
@@ -16,19 +16,14 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Phone number is required' }, { status: 400 });
     }
 
-    // Initialize Bland AI
-    const blandAI = new BlandAI(process.env.BLAND_AI_API_KEY || '');
-
     // Create the call task
     const task = `You are a compassionate mental health support AI. Provide emotional support, active listening, and gentle guidance. Be warm, empathetic, and supportive throughout the conversation. Help the caller feel heard and understood.`;
 
     // Initiate the call
     const callResponse = await blandAI.initiateCall({
-      phone_number: phoneNumber,
+      phoneNumber: phoneNumber,
       task: task,
-      voice: 'maya', // Use a warm, friendly voice
-      language: 'en',
-      max_duration: 600, // 10 minutes max
+      voice: 'maya' // Use a warm, friendly voice
     });
 
     return NextResponse.json({
@@ -61,9 +56,6 @@ export async function GET(request: NextRequest) {
     if (!callId) {
       return NextResponse.json({ error: 'Call ID is required' }, { status: 400 });
     }
-
-    // Initialize Bland AI
-    const blandAI = new BlandAI(process.env.BLAND_AI_API_KEY || '');
 
     // Get call status
     const callStatus = await blandAI.getCallStatus(callId);
