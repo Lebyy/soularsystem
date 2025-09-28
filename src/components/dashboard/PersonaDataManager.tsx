@@ -22,7 +22,10 @@ import {
   MessageCircle,
   Plus,
   Save,
-  RefreshCw
+  RefreshCw,
+  Star,
+  Sparkles,
+  Zap
 } from 'lucide-react';
 
 interface PersonaData {
@@ -568,31 +571,38 @@ export default function PersonaDataManager() {
         </Tabs>
       )}
 
-      {/* Call History Section */}
+      {/* Cosmic Journey History Section */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <MessageCircle className="h-5 w-5" />
-            Recent Call History
+            <Star className="h-5 w-5 text-yellow-500" />
+            Recent Cosmic Journeys
           </CardTitle>
         </CardHeader>
         <CardContent>
           <ScrollArea className="h-64">
             <div className="space-y-3">
               {callHistory.map((call, index) => (
-                <div key={index} className="border rounded-lg p-3">
+                <div key={index} className="border rounded-lg p-3 bg-gradient-to-r from-slate-50 to-blue-50 dark:from-slate-900 dark:to-blue-900">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                      <Badge variant="outline">{call.callDetails.pathwayType}</Badge>
+                      <Badge variant="outline" className="flex items-center gap-1">
+                        <Sparkles className="h-3 w-3" />
+                        {call.callDetails.pathwayType} Constellation
+                      </Badge>
                       <Badge className={
-                        call.callDetails.status === 'completed' ? 'bg-green-100 text-green-800' :
+                        call.callDetails.status === 'completed' ? 'bg-green-100 text-green-800 flex items-center gap-1' :
                         call.callDetails.status === 'failed' ? 'bg-red-100 text-red-800' :
                         'bg-yellow-100 text-yellow-800'
                       }>
-                        {call.callDetails.status}
+                        {call.callDetails.status === 'completed' && <Star className="h-3 w-3" />}
+                        {call.callDetails.status === 'completed' ? 'Journey Complete' : call.callDetails.status}
                       </Badge>
                       {call.postCallInsights.followUpNeeded && (
-                        <Badge variant="destructive">Follow-up Needed</Badge>
+                        <Badge variant="destructive" className="flex items-center gap-1">
+                          <Zap className="h-3 w-3" />
+                          Stellar Guidance Needed
+                        </Badge>
                       )}
                     </div>
                     <span className="text-xs text-muted-foreground">
@@ -601,23 +611,27 @@ export default function PersonaDataManager() {
                   </div>
                   
                   {call.callDetails.duration && (
-                    <p className="text-sm text-muted-foreground mb-2">
-                      Duration: {Math.floor(call.callDetails.duration / 60)}m {call.callDetails.duration % 60}s
+                    <p className="text-sm text-muted-foreground mb-2 flex items-center gap-1">
+                      <Star className="h-3 w-3" />
+                      Cosmic Journey Duration: {Math.floor(call.callDetails.duration / 60)}m {call.callDetails.duration % 60}s
                     </p>
                   )}
 
                   {call.postCallInsights.keyTopicsDiscussed.length > 0 && (
                     <div className="space-y-1">
-                      <Label className="text-xs font-medium">Topics Discussed:</Label>
+                      <Label className="text-xs font-medium flex items-center gap-1">
+                        <Sparkles className="h-3 w-3" />
+                        Stellar Insights Explored:
+                      </Label>
                       <div className="flex flex-wrap gap-1">
                         {call.postCallInsights.keyTopicsDiscussed.slice(0, 3).map((topic, topicIndex) => (
-                          <Badge key={topicIndex} variant="secondary" className="text-xs">
+                          <Badge key={topicIndex} variant="secondary" className="text-xs bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                             {topic}
                           </Badge>
                         ))}
                         {call.postCallInsights.keyTopicsDiscussed.length > 3 && (
-                          <Badge variant="secondary" className="text-xs">
-                            +{call.postCallInsights.keyTopicsDiscussed.length - 3} more
+                          <Badge variant="secondary" className="text-xs bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                            +{call.postCallInsights.keyTopicsDiscussed.length - 3} more constellations
                           </Badge>
                         )}
                       </div>

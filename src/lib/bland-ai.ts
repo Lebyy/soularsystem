@@ -37,6 +37,12 @@ export interface CallStatusResponse {
   concatenated_transcript?: string;
   created_at: string;
   completed_at?: string;
+  // Additional fields from Bland AI API
+  answered_by: string;
+  corrected_duration: number;
+  batch_id: string;
+  error_message: string;
+  transcripts: any[];
 }
 
 // Pathway types for conversational flows
@@ -136,9 +142,20 @@ export class BlandAIService {
         recording_url: undefined, // Not available in CallDetailsResponse
         summary: undefined, // Not available in CallDetailsResponse
         transcript: response.transcripts ? response.transcripts.map(t => t.text).join(' ') : '',
-        concatenated_transcript: response.concatenatedTranscript,
+        concatenated_transcript: response.concatenatedTranscript || '',
         created_at: response.createdAt ? response.createdAt.toISOString() : new Date().toISOString(),
         completed_at: response.completed ? new Date().toISOString() : undefined,
+        // Add the missing fields that are causing validation errors
+        answered_by: response.answeredBy || '',
+        corrected_duration: typeof response.correctedDuration === 'string' 
+          ? parseFloat(response.correctedDuration) || 0 
+          : response.correctedDuration || 0,
+        batch_id: response.batchId || '',
+        error_message: response.errorMessage || '',
+        transcripts: response.transcripts ? response.transcripts.map(t => ({
+          ...t,
+          id: String(t.id) // Ensure id is always a string
+        })) : []
       };
     } catch (error: any) {
       console.error('Error getting call status:', error);
@@ -150,6 +167,12 @@ export class BlandAIService {
         from: '',
         call_length: 0,
         created_at: new Date().toISOString(),
+        // Add default values for missing fields
+        answered_by: '',
+        corrected_duration: 0,
+        batch_id: '',
+        error_message: '',
+        transcripts: []
       };
     }
   }
