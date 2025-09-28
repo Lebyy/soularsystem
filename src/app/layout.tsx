@@ -41,25 +41,27 @@ export default function RootLayout({
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'hsl(var(--card))',
-                color: 'hsl(var(--card-foreground))',
-                border: '2px solid hsl(var(--border))',
+                background: 'var(--card)',
+                color: 'var(--card-foreground)',
+                border: '2px solid var(--border)',
                 borderRadius: '12px',
                 fontWeight: '600',
-                boxShadow: '0 4px 12px hsl(var(--border) / 0.15)',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+                fontSize: '14px',
+                fontFamily: 'var(--font-head)',
               },
               success: {
                 style: {
-                  background: 'hsl(var(--primary))',
-                  color: 'hsl(var(--primary-foreground))',
-                  border: '2px solid hsl(var(--border))',
+                  background: 'var(--primary)',
+                  color: 'var(--primary-foreground)',
+                  border: '2px solid var(--border)',
                 },
               },
               error: {
                 style: {
-                  background: 'hsl(var(--destructive))',
-                  color: 'hsl(var(--destructive-foreground))',
-                  border: '2px solid hsl(var(--border))',
+                  background: 'var(--destructive)',
+                  color: 'var(--destructive-foreground)',
+                  border: '2px solid var(--border)',
                 },
               },
             }}
