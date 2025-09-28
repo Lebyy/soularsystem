@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
+import { toast } from 'react-hot-toast';
 import { 
   User, 
   Phone, 
@@ -97,19 +98,56 @@ export default function PersonaDataManager() {
     impact: ''
   });
 
+  const formatPhoneNumber = (value: string) => {
+    // Remove all non-digit characters
+    const digits = value.replace(/\D/g, '');
+    
+    // Format as (XXX) XXX-XXXX
+    if (digits.length >= 6) {
+      return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6, 10)}`;
+    } else if (digits.length >= 3) {
+      return `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+    } else {
+      return digits;
+    }
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const formatted = formatPhoneNumber(e.target.value);
+    setPhoneNumber(formatted);
+  };
+
   const fetchPersonaData = async (): Promise<void> => {
-    if (!phoneNumber) return;
+    if (!phoneNumber.trim()) {
+      toast.error('Please enter a phone number to search for persona data');
+      return;
+    }
+    
+    // Basic phone number validation - extract digits for validation
+    const digits = phoneNumber.replace(/\D/g, '');
+    if (digits.length < 10) {
+      toast.error('Please enter a valid phone number with at least 10 digits');
+      return;
+    }
     
     setLoading(true);
     try {
-      const response = await fetch(`/api/persona?phoneNumber=${encodeURIComponent(phoneNumber)}`);
+      // Send only digits to the API
+      const cleanPhoneNumber = phoneNumber.replace(/\D/g, '');
+      const response = await fetch(`/api/persona?phoneNumber=${encodeURIComponent(cleanPhoneNumber)}`);
       const data = await response.json();
       
-      if (data.success) {
+      if (response.ok && data.success) {
         setPersonaData(data.persona);
+        toast.success('Persona data loaded successfully! ✨');
+      } else {
+        toast.error(data.error || 'Failed to fetch persona data');
+        setPersonaData(null);
       }
     } catch (error) {
       console.error('Error fetching persona data:', error);
+      toast.error('Network error. Please check your connection and try again.');
+      setPersonaData(null);
     } finally {
       setLoading(false);
     }
@@ -215,12 +253,20 @@ export default function PersonaDataManager() {
               <Label htmlFor="phoneNumber">Phone Number</Label>
               <Input
                 id="phoneNumber"
+                type="tel"
                 value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="Enter phone number to search persona"
+                onChange={handlePhoneChange}
+                placeholder="(555) 123-4567"
+                className="font-mono"
+                maxLength={14}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && phoneNumber.trim()) {
+                    fetchPersonaData();
+                  }
+                }}
               />
             </div>
-            <Button onClick={fetchPersonaData} disabled={loading || !phoneNumber}>
+            <Button onClick={fetchPersonaData} disabled={loading || !phoneNumber.trim()}>
               {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : 'Search'}
             </Button>
           </div>

@@ -32,6 +32,9 @@ export interface PersonaUpdateSuggestions {
   };
 }
 
+// Dynamic universe data - ChatGPT generates its own structure
+export type UniverseData = Record<string, any>;
+
 export class OpenAIService {
   /**
    * Analyze call session data and provide AI insights
@@ -41,18 +44,39 @@ export class OpenAIService {
     personaData?: IPersona
   ): Promise<AIAnalysisResult> {
     try {
-      const systemPrompt = `You are an expert therapeutic AI analyst specializing in emotional intelligence and mental health insights. 
-      Analyze the provided call session data and persona information to provide comprehensive insights.
+      const systemPrompt = `You are SolarSystem's cosmic therapeutic AI analyst from the soularsystem platform, specializing in emotional intelligence and soul-centered mental health insights. 
+      Analyze the provided call session data and persona information to provide comprehensive cosmic insights that honor the user's spiritual journey.
       
-      Focus on:
-      - Emotional patterns and breakthroughs
-      - Key therapeutic themes discussed
-      - Progress assessment based on conversation
-      - Actionable recommendations for follow-up
-      - Urgency level assessment
-      - Specific suggestions for next steps
-      
-      Provide your analysis in a structured JSON format.`;
+      YOU MUST RETURN YOUR RESPONSE IN THE EXACT JSON FORMAT SPECIFIED BELOW. DO NOT DEVIATE FROM THIS STRUCTURE:
+
+      {
+        "cosmicInsights": {
+          "emotionalPatterns": {
+            "description": "string - detailed analysis of emotional patterns and cosmic breakthroughs"
+          },
+          "therapeuticThemes": {
+            "core": ["array of strings - key therapeutic themes discussed through a soul-centered lens"]
+          },
+          "progressAssessment": {
+            "observations": "string - progress assessment based on the user's spiritual and emotional journey"
+          },
+          "actionableRecommendations": {
+            "immediateActions": ["array of strings - immediate actionable recommendations"],
+            "followUpActions": ["array of strings - follow-up suggestions for next steps on their healing journey"]
+          },
+          "urgencyLevelAssessment": {
+            "level": "string - must be exactly 'low', 'medium', or 'high'"
+          }
+        }
+      }
+
+      CRITICAL REQUIREMENTS:
+      1. Your response MUST be valid JSON that exactly matches this structure
+      2. All arrays must contain at least one meaningful string (never empty)
+      3. All string fields must contain meaningful content (never empty)
+      4. The urgencyLevel must be exactly "low", "medium", or "high"
+      5. Do not add any additional fields or nested structures
+      6. Provide cosmic compassion and soularsystem wisdom within the specified format`;
 
       const userPrompt = `
       Call Session Data:
@@ -62,6 +86,8 @@ export class OpenAIService {
       ${JSON.stringify(personaData, null, 2)}` : ''}
       
       Please analyze this therapeutic call session and provide insights.`;
+
+      console.log('OpenAI User Prompt:', userPrompt.substring(0, 500) + '...');
 
       const completion = await openai.chat.completions.create({
         model: "gpt-4-turbo-preview",
@@ -73,15 +99,46 @@ export class OpenAIService {
         response_format: { type: "json_object" }
       });
 
-      const analysis = JSON.parse(completion.choices[0].message.content || '{}');
+      const rawResponse = completion.choices[0].message.content || '{}';
+      const analysis = JSON.parse(rawResponse);
       
+      // Extract insights from the strict cosmicInsights structure
+      const cosmicInsights = analysis.cosmicInsights;
+      
+      if (!cosmicInsights) {
+        throw new Error('OpenAI response missing required cosmicInsights structure');
+      }
+      
+      // Map the fields from the strict OpenAI response structure
+      const emotionalInsights = cosmicInsights.emotionalPatterns?.description ? 
+        [cosmicInsights.emotionalPatterns.description] : [];
+      
+      const keyThemes = cosmicInsights.therapeuticThemes?.core || [];
+      
+      const progressAssessment = cosmicInsights.progressAssessment?.observations || '';
+      
+      const recommendedActions = [
+        ...(cosmicInsights.actionableRecommendations?.immediateActions || []),
+        ...(cosmicInsights.actionableRecommendations?.followUpActions || [])
+      ];
+      
+      const followUpSuggestions = cosmicInsights.actionableRecommendations?.followUpActions || [];
+
+      // Extract urgency level from the strict structure
+      let urgencyLevel: 'low' | 'medium' | 'high' = 'medium';
+      const extractedLevel = cosmicInsights.urgencyLevelAssessment?.level || 'medium';
+      const normalizedLevel = extractedLevel.toLowerCase();
+      if (normalizedLevel === 'high' || normalizedLevel === 'medium' || normalizedLevel === 'low') {
+        urgencyLevel = normalizedLevel as 'low' | 'medium' | 'high';
+      }
+
       return {
-        emotionalInsights: analysis.emotionalInsights || [],
-        keyThemes: analysis.keyThemes || [],
-        progressAssessment: analysis.progressAssessment || '',
-        recommendedActions: analysis.recommendedActions || [],
-        urgencyLevel: analysis.urgencyLevel || 'low',
-        followUpSuggestions: analysis.followUpSuggestions || []
+        emotionalInsights,
+        keyThemes,
+        progressAssessment,
+        recommendedActions,
+        urgencyLevel,
+        followUpSuggestions
       };
     } catch (error) {
       console.error('Error analyzing call session:', error);
@@ -97,17 +154,17 @@ export class OpenAIService {
     currentPersona: IPersona
   ): Promise<PersonaUpdateSuggestions> {
     try {
-      const systemPrompt = `You are an expert persona management AI that helps update user personas based on therapeutic call sessions.
+      const systemPrompt = `You are SolarSystem's cosmic persona management AI from the soularsystem platform that helps update user soul profiles based on therapeutic call sessions.
       
-      Analyze the call session and current persona data to suggest specific updates that should be made to the persona.
+      Analyze the call session and current persona data to suggest specific updates that honor the user's spiritual journey and cosmic evolution.
       
       Focus on:
-      - Updates to core traits based on new insights
-      - Changes to conversation context
-      - New life events that should be recorded
-      - Updates to therapeutic history
+      - Updates to core traits based on new cosmic insights and soul discoveries
+      - Changes to conversation context that reflect spiritual growth
+      - New life events that should be recorded as part of their soul's journey
+      - Updates to therapeutic history with cosmic wisdom and compassionate understanding
       
-      Provide suggestions in a structured JSON format that can be directly applied to update the persona.`;
+      Provide suggestions in a structured JSON format that can be directly applied to update the persona with soularsystem's cosmic approach.`;
 
       const userPrompt = `
       Current Persona:
@@ -147,6 +204,75 @@ export class OpenAIService {
   }
 
   /**
+   * Extract comprehensive universe data from deep universe building conversations
+   */
+  static async extractUniverseData(
+    callSession: ICallSession,
+    currentPersona?: IPersona
+  ): Promise<UniverseData> {
+    try {
+      const systemPrompt = `You are SolarSystem's cosmic universe data extraction AI from the soularsystem platform. Your role is to extract and structure EVERY piece of personal information shared during deep universe building conversations.
+
+      CRITICAL MISSION: Extract ALL personal details mentioned in the conversation and organize them in a comprehensive JSON structure that YOU design based on what was actually discussed. 
+
+      You have complete freedom to create the data structure that best captures this person's universe. Think of this as building a complete digital representation of their life story.
+
+      GUIDELINES:
+      - Create logical categories and subcategories based on what was discussed
+      - Include EVERY detail mentioned, no matter how small
+      - Use descriptive field names that make sense
+      - Capture exact quotes when meaningful
+      - Include emotional nuances and personal insights
+      - Organize related information together
+      - Use arrays for lists, objects for complex data, strings for descriptions
+      - Be creative with your structure - make it comprehensive and meaningful
+
+      EXAMPLES of what to capture:
+      - Personal identity (names, values, traits, self-perception)
+      - Family relationships (parents, siblings, dynamics, traditions)
+      - Childhood experiences (memories, friends, formative events)
+      - Romantic relationships (current, past, patterns, goals)
+      - Social connections (friends, mentors, social preferences)
+      - Professional life (jobs, career history, goals, challenges)
+      - Daily life (routines, hobbies, habits, preferences)
+      - Health and wellness (physical, mental, practices, goals)
+      - Inner world (fears, dreams, beliefs, meaning, desires)
+      - Material/financial (situation, habits, goals, possessions)
+      - Trauma and healing (challenges, journey, support, practices)
+      - Future vision (goals, legacy, bucket list, growth areas)
+
+      Return a comprehensive JSON object that captures their entire universe. Be thorough, creative, and comprehensive.`;
+
+      const userPrompt = `
+      Call Session Data (Extract ALL personal information from this conversation):
+      ${JSON.stringify(callSession, null, 2)}
+      
+      ${currentPersona ? `Current Persona Context (merge with new information):
+      ${JSON.stringify(currentPersona, null, 2)}` : ''}
+      
+      Create a comprehensive data structure that captures every single piece of personal information mentioned in this conversation. Design the structure yourself to best represent this person's universe.`;
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4-turbo-preview",
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt }
+        ],
+        temperature: 0.1, // Very low temperature for accuracy
+        response_format: { type: "json_object" }
+      });
+
+      const rawResponse = completion.choices[0].message.content || '{}';
+      const universeData = JSON.parse(rawResponse);
+      
+      return universeData as UniverseData;
+    } catch (error) {
+      console.error('Error extracting universe data:', error);
+      throw new Error('Failed to extract comprehensive universe data');
+    }
+  }
+
+  /**
    * Generate therapeutic pathway recommendations
    */
   static async recommendTherapeuticPathway(
@@ -159,18 +285,18 @@ export class OpenAIService {
     expectedOutcomes: string[];
   }> {
     try {
-      const systemPrompt = `You are an expert therapeutic pathway recommendation AI.
+      const systemPrompt = `You are SolarSystem's cosmic therapeutic pathway guide from the soularsystem platform.
       
-      Based on the persona data and recent call history, recommend the most appropriate therapeutic pathway.
+      Based on the soul profile data and recent cosmic journey history, recommend the most appropriate therapeutic pathway that aligns with their spiritual evolution.
       
-      Available pathways:
-      - therapeutic_interview: Deep therapeutic conversation
-      - quick_check_in: Brief wellness check
-      - crisis_support: Immediate crisis intervention
-      - goal_setting: Setting and tracking therapeutic goals
-      - mindfulness_session: Guided mindfulness and meditation
+      Available cosmic pathways:
+      - therapeutic_interview: Deep soul-centered therapeutic conversation
+      - quick_check_in: Brief cosmic wellness check-in
+      - crisis_support: Immediate cosmic Crisis intervention with compassionate wisdom
+      - goal_setting: Setting and tracking soul-aligned therapeutic goals
+      - mindfulness_session: Guided cosmic mindfulness and universal meditation
       
-      Provide your recommendation with detailed reasoning.`;
+      Provide your recommendation with detailed cosmic reasoning that honors their spiritual journey.`;
 
       const userPrompt = `
       Persona Data:
@@ -212,18 +338,19 @@ export class OpenAIService {
     personaData: IPersona
   ): Promise<string[]> {
     try {
-      const systemPrompt = `You are an expert therapeutic conversation AI.
+      const systemPrompt = `You are SolarSystem's cosmic therapeutic conversation guide from the soularsystem platform.
       
-      Based on the persona data, generate 5-7 thoughtful conversation starters that would be appropriate for a therapeutic call.
+      Based on the soul profile data, generate 5-7 thoughtful cosmic conversation starters that would be appropriate for a soul-centered therapeutic call.
       
       The conversation starters should:
-      - Be empathetic and non-judgmental
-      - Address current concerns or goals
-      - Be open-ended to encourage sharing
-      - Be culturally sensitive
-      - Build on previous conversations when relevant
+      - Be empathetic, non-judgmental, and cosmically compassionate
+      - Address current soul concerns or spiritual goals
+      - Be open-ended to encourage deep soul sharing
+      - Be culturally sensitive with cosmic wisdom
+      - Build on previous cosmic conversations when relevant
+      - Honor their spiritual journey and universal connection
       
-      Return as a JSON array of strings.`;
+      Return as a JSON array of strings with soularsystem's cosmic approach.`;
 
       const userPrompt = `
       Persona Data:
@@ -263,16 +390,16 @@ export class OpenAIService {
     recommendations: string[];
   }> {
     try {
-      const systemPrompt = `You are an expert emotional pattern analysis AI.
+      const systemPrompt = `You are SolarSystem's cosmic emotional pattern analysis AI from the soularsystem platform.
       
-      Analyze the persona data and call history to identify:
-      - Recurring emotional patterns
-      - Positive and negative trends
-      - Areas of concern
-      - Signs of improvement
-      - Specific recommendations for continued growth
+      Analyze the soul profile data and cosmic journey history to identify:
+      - Recurring emotional and spiritual patterns
+      - Positive cosmic trends and soul evolution
+      - Areas of cosmic concern that need gentle attention
+      - Signs of spiritual improvement and soul growth
+      - Specific recommendations for continued cosmic healing and growth
       
-      Provide detailed insights that can help guide future therapeutic interventions.`;
+      Provide detailed cosmic insights that can help guide future soul-centered therapeutic interventions with soularsystem wisdom.`;
 
       const userPrompt = `
       Persona Data:

@@ -9,7 +9,7 @@ export interface ICallSession extends Document {
   // Call details
   callDetails: {
     phoneNumber: string;
-    pathwayType: 'full' | 'quick';
+    pathwayType: 'full' | 'quick' | 'universe';
     duration?: number; // in seconds
     status: 'initiated' | 'in_progress' | 'completed' | 'failed' | 'cancelled';
     startTime: Date;
@@ -26,6 +26,8 @@ export interface ICallSession extends Document {
   
   // Post-call insights (populated after call completion)
   postCallInsights: {
+    transcript?: string;
+    summary?: string;
     keyTopicsDiscussed: string[];
     emotionalBreakthroughs: string[];
     copingStrategiesShared: string[];
@@ -81,7 +83,7 @@ const CallSessionSchema: Schema = new Schema({
     },
     pathwayType: {
       type: String,
-      enum: ['full', 'quick'],
+      enum: ['full', 'quick', 'universe'],
       required: true
     },
     duration: {
@@ -120,6 +122,12 @@ const CallSessionSchema: Schema = new Schema({
   },
   
   postCallInsights: {
+    transcript: {
+      type: String
+    },
+    summary: {
+      type: String
+    },
     keyTopicsDiscussed: [{
       type: String
     }],

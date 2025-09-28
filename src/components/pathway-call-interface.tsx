@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,6 +19,41 @@ export function PathwayCallInterface() {
   const [userName, setUserName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [activeCall, setActiveCall] = useState<CallStatus | null>(null);
+  const [hasExistingPersonas, setHasExistingPersonas] = useState(false);
+  const [isCheckingPersonas, setIsCheckingPersonas] = useState(true);
+
+  useEffect(() => {
+    const checkExistingPersonas = async () => {
+      try {
+        const response = await fetch('/api/personas');
+        const data = await response.json();
+        
+        if (data.success && data.personas && data.personas.length > 0) {
+          setHasExistingPersonas(true);
+        }
+      } catch (error) {
+        console.error('Error checking existing personas:', error);
+      } finally {
+        setIsCheckingPersonas(false);
+      }
+    };
+
+    checkExistingPersonas();
+  }, []);
+
+  // Auto-poll call status when there's an active call
+  useEffect(() => {
+    if (!activeCall) return;
+
+    const pollInterval = setInterval(() => {
+      checkCallStatus();
+    }, 30000); // Poll every 30 seconds
+
+    // Also check immediately when activeCall is set
+    checkCallStatus();
+
+    return () => clearInterval(pollInterval);
+  }, [activeCall]);
 
   const formatPhoneNumber = (value: string) => {
     // Remove all non-digit characters
@@ -88,8 +123,19 @@ export function PathwayCallInterface() {
       const data = await response.json();
 
       if (data.success) {
-        setActiveCall(prev => prev ? { ...prev, status: data.status } : null);
-        toast.success('Call status updated');
+        // Check if call is in a final state
+        const finalStates = ['completed', 'failed', 'cancelled', 'ended'];
+        const isCallFinished = finalStates.includes(data.status?.toLowerCase());
+        
+        if (isCallFinished) {
+          // Clear the active call state
+          setActiveCall(null);
+          toast.success(`Call ${data.status}. You can now view insights in your dashboard.`);
+        } else {
+          // Update the status for ongoing calls
+          setActiveCall(prev => prev ? { ...prev, status: data.status } : null);
+          toast.success('Call status updated');
+        }
       }
     } catch (error) {
       console.error('Status check error:', error);
@@ -127,7 +173,7 @@ export function PathwayCallInterface() {
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="phone" className="text-gray-300">Phone Number *</Label>
+            <Label htmlFor="phone">Phone Number *</Label>
             <Input
               id="phone"
               type="tel"
@@ -139,7 +185,7 @@ export function PathwayCallInterface() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="name" className="text-gray-300">Your Name (Optional)</Label>
+            <Label htmlFor="name">Your Name (Optional)</Label>
             <Input
               id="name"
               type="text"
@@ -153,80 +199,111 @@ export function PathwayCallInterface() {
       </Card>
 
       {/* Pathway Options */}
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className={`grid gap-6 ${hasExistingPersonas ? 'md:grid-cols-2' : 'md:grid-cols-1 max-w-md mx-auto'}`}>
         {/* Full Therapeutic Interview */}
-        <Card className="bg-gradient-to-br from-purple-900/30 to-pink-900/30 border-purple-500/30 hover:border-purple-400/50 transition-all duration-300">
+        <Card className={`bg-gradient-to-br transition-all duration-300 ${
+          hasExistingPersonas 
+            ? 'from-gray-800/30 to-gray-700/30 border-gray-600/30' 
+            : 'from-purple-900/30 to-pink-900/30 border-purple-500/30 hover:border-purple-400/50'
+        }`}>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-white">
-              <Heart className="w-5 h-5 text-pink-400" />
+              <Heart className={`w-5 h-5 ${hasExistingPersonas ? 'text-gray-400' : 'text-pink-400'}`} />
               Deep Soul Journey
+              {hasExistingPersonas && (
+                <span className="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded-full ml-2">
+                  Completed
+                </span>
+              )}
             </CardTitle>
             <CardDescription>
-              Comprehensive 30-minute therapeutic exploration of your inner landscape
+              {hasExistingPersonas 
+                ? 'Your initial deep journey has been completed. Use Cosmic Check-In for regular updates.'
+                : 'Comprehensive 30-minute therapeutic exploration of your inner landscape'
+              }
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2 text-sm text-gray-300">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-purple-400" />
+                <Clock className={`w-4 h-4 ${hasExistingPersonas ? 'text-gray-400' : 'text-purple-400'}`} />
                 <span>Duration: 20-30 minutes</span>
               </div>
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-400" />
+                <Sparkles className={`w-4 h-4 ${hasExistingPersonas ? 'text-gray-400' : 'text-purple-400'}`} />
                 <span>Covers: Emotions, relationships, purpose, growth</span>
               </div>
+              {hasExistingPersonas && (
+                <div className="flex items-center gap-2 text-amber-400">
+                  <AlertCircle className="w-4 h-4" />
+                  <span>Available only once at the beginning of your journey</span>
+                </div>
+              )}
             </div>
             <Button
               onClick={() => initiateCall('full')}
-              disabled={isLoading || !phoneNumber.trim()}
-              className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+              disabled={isLoading || !phoneNumber.trim() || hasExistingPersonas || isCheckingPersonas}
+              className={`w-full ${
+                hasExistingPersonas 
+                  ? 'bg-gray-600 cursor-not-allowed text-gray-400' 
+                  : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white'
+              }`}
             >
-              {isLoading ? (
+              {isCheckingPersonas ? (
                 <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : isLoading ? (
+                <Loader2 className="w-4 h-4 animate-spin mr-2" />
+              ) : hasExistingPersonas ? (
+                <CheckCircle className="w-4 h-4 mr-2" />
               ) : (
                 <Heart className="w-4 h-4 mr-2" />
               )}
-              Begin Deep Journey
+              {hasExistingPersonas ? 'Journey Completed' : 'Begin Deep Journey'}
             </Button>
           </CardContent>
         </Card>
 
-        {/* Quick Check-in */}
-        <Card className="bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border-blue-500/30 hover:border-blue-400/50 transition-all duration-300">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white">
-              <Sparkles className="w-5 h-5 text-cyan-400" />
-              Cosmic Check-In
-            </CardTitle>
-            <CardDescription>
-              Quick 10-minute wellness check and energy assessment
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2 text-sm text-gray-300">
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-400" />
-                <span>Duration: 5-10 minutes</span>
+        {/* Quick Check-in - Only show if user has existing personas */}
+        {hasExistingPersonas && (
+          <Card className="bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border-blue-500/30 hover:border-blue-400/50 transition-all duration-300 ring-2 ring-cyan-400/30">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-white">
+                <Sparkles className="w-5 h-5 text-cyan-400" />
+                Cosmic Check-In
+                <span className="text-xs bg-cyan-600 text-white px-2 py-1 rounded-full ml-2">
+                  Recommended
+                </span>
+              </CardTitle>
+              <CardDescription>
+                Regular wellness check and persona updates for your ongoing journey
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2 text-sm text-gray-300">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-cyan-400" />
+                  <span>Duration: 5-10 minutes</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-cyan-400" />
+                  <span>Covers: Current mood, energy, quick insights</span>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-cyan-400" />
-                <span>Covers: Current mood, energy, quick insights</span>
-              </div>
-            </div>
-            <Button
-              onClick={() => initiateCall('quick')}
-              disabled={isLoading || !phoneNumber.trim()}
-              className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white"
-            >
-              {isLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin mr-2" />
-              ) : (
-                <Sparkles className="w-4 h-4 mr-2" />
-              )}
-              Start Check-In
-            </Button>
-          </CardContent>
-        </Card>
+              <Button
+                onClick={() => initiateCall('quick')}
+                disabled={isLoading || !phoneNumber.trim()}
+                className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white"
+              >
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                ) : (
+                  <Sparkles className="w-4 h-4 mr-2" />
+                )}
+                Start Check-In
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       {/* Active Call Status */}

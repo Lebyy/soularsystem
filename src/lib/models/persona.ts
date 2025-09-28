@@ -44,6 +44,22 @@ export interface IPersona extends Document {
     needsUrgentSupport: boolean;
   };
   
+  // Comprehensive universe data from deep conversations
+  universeData?: {
+    personalIdentity?: any;
+    familyUniverse?: any;
+    childhoodFormative?: any;
+    relationshipsRomantic?: any;
+    socialUniverse?: any;
+    professionalUniverse?: any;
+    dailyLifePatterns?: any;
+    healthWellness?: any;
+    innerWorld?: any;
+    materialFinancial?: any;
+    traumaHealing?: any;
+    futureVision?: any;
+  };
+  
   // Metadata
   createdAt: Date;
   updatedAt: Date;
@@ -162,7 +178,12 @@ const PersonaSchema: Schema = new Schema({
       default: false
     }
   },
-  
+
+  universeData: {
+    type: Schema.Types.Mixed,
+    default: {}
+  },
+
   isActive: {
     type: Boolean,
     default: true

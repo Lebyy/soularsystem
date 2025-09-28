@@ -1,11 +1,11 @@
 import { blandAI } from './bland-ai';
-import { therapeuticInterviewPathway, quickCheckInPathway } from './therapeutic-pathways';
+import { therapeuticInterviewPathway, quickCheckInPathway, deepUniverseBuildingPathway } from './therapeutic-pathways';
 import type { CallResponse, CallStatusResponse, PathwayCallRequest } from './bland-ai';
 import PersonaService from './persona-service';
 
 export class PathwayService {
   /**
-   * Start a full therapeutic interview pathway
+   * Start a full therapeutic interview pathway (now uses universe building)
    */
   static async startTherapeuticInterview(
     phoneNumber: string, 
@@ -19,10 +19,10 @@ export class PathwayService {
     }
     
     // Create enhanced pathway with persona context in the first node
-    const enhancedPathway = { ...therapeuticInterviewPathway };
+    const enhancedPathway = { ...deepUniverseBuildingPathway };
     if (personaContext) {
       enhancedPathway.nodes = enhancedPathway.nodes.map(node => {
-        if (node.id === 'welcome') {
+        if (node.id === 'universe_welcome') {
           return {
             ...node,
             instructions: `${node.instructions}\n\nIMPORTANT USER CONTEXT:\n${personaContext}\n\nUse this context to personalize the conversation and reference previous sessions, concerns, and progress.`
@@ -33,13 +33,14 @@ export class PathwayService {
     }
     
     const firstSentence = userName 
-      ? `Hello ${userName}, welcome back to your Deep Soul Journey with SoularSystem. I'm here to provide you with compassionate support and guidance. How are you feeling today?`
-      : "Hello, welcome to your Deep Soul Journey with SoularSystem. I'm here to provide you with compassionate support and guidance. How are you feeling today?";
+      ? `Hey ${userName}! Welcome to your universe building session with SoularSystem. I'm here to get to know the real you - no judgment, just genuine curiosity. How's your day going?`
+      : "Hey there! Welcome to your universe building session with SoularSystem. I'm here to get to know the real you - no judgment, just genuine curiosity. How's your day going?";
     
     const response = await blandAI.initiatePathwayCall({
       phoneNumber,
       pathway: enhancedPathway,
-      firstSentence
+      firstSentence,
+      webhook: process.env.WEBHOOK_URL
     });
     
     // Create call session record if userId is provided
@@ -49,6 +50,59 @@ export class PathwayService {
         userId,
         phoneNumber,
         'full',
+        personaContext
+      );
+    }
+    
+    return response;
+  }
+
+  /**
+   * Start a deep universe building pathway - comprehensive life mapping
+   */
+  static async startDeepUniverseBuilding(
+    phoneNumber: string, 
+    userName?: string,
+    userId?: string
+  ): Promise<CallResponse> {
+    // Get persona context if userId is provided
+    let personaContext = '';
+    if (userId) {
+      personaContext = await PersonaService.getPersonaContext(userId, phoneNumber);
+    }
+    
+    // Create enhanced pathway with persona context in the first node
+    const enhancedPathway = { ...deepUniverseBuildingPathway };
+    if (personaContext) {
+      enhancedPathway.nodes = enhancedPathway.nodes.map(node => {
+        if (node.id === 'universe_welcome') {
+          return {
+            ...node,
+            instructions: `${node.instructions}\n\nIMPORTANT USER CONTEXT:\n${personaContext}\n\nUse this context to build upon previous conversations and avoid repeating questions already answered. Focus on areas not yet explored in depth.`
+          };
+        }
+        return node;
+      });
+    }
+    
+    const firstSentence = userName 
+      ? `Hello ${userName}, welcome to your Deep Universe Building session with SoularSystem. Today we're going to create a complete map of who you are - exploring every aspect of your life, relationships, dreams, and experiences. This will be a comprehensive journey where we leave no stone unturned. Are you ready to dive deep?`
+      : "Hello, welcome to your Deep Universe Building session with SoularSystem. Today we're going to create a complete map of who you are - exploring every aspect of your life, relationships, dreams, and experiences. This will be a comprehensive journey where we leave no stone unturned. Are you ready to dive deep?";
+    
+    const response = await blandAI.initiatePathwayCall({
+      phoneNumber,
+      pathway: enhancedPathway,
+      firstSentence,
+      webhook: process.env.WEBHOOK_URL
+    });
+    
+    // Create call session record if userId is provided
+    if (userId && response.call_id) {
+      await PersonaService.createCallSession(
+        response.call_id,
+        userId,
+        phoneNumber,
+        'universe', // New pathway type for universe building
         personaContext
       );
     }
@@ -89,7 +143,8 @@ export class PathwayService {
     const response = await blandAI.initiatePathwayCall({
       phoneNumber,
       pathway: enhancedPathway,
-      firstSentence
+      firstSentence,
+      webhook: process.env.WEBHOOK_URL
     });
     
     // Create call session record if userId is provided

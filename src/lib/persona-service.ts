@@ -1,6 +1,7 @@
 import connectDB from './mongodb';
 import Persona, { IPersona } from './models/persona';
 import CallSession, { ICallSession } from './models/call-session';
+import { OpenAIService } from './openai-service';
 
 export class PersonaService {
   /**
@@ -159,7 +160,7 @@ export class PersonaService {
     callId: string,
     userId: string,
     phoneNumber: string,
-    pathwayType: 'full' | 'quick',
+    pathwayType: 'full' | 'quick' | 'universe',
     personaContext: string
   ): Promise<ICallSession> {
     await connectDB();
@@ -344,7 +345,9 @@ export class PersonaService {
     };
     
     if (insights.emotionalState) {
-      updateData['coreTraits.emotionalState'] = insights.emotionalState;
+      updateData['coreTraits.emotionalState'] = typeof insights.emotionalState === 'string' 
+        ? insights.emotionalState 
+        : JSON.stringify(insights.emotionalState);
     }
     
     await Persona.findByIdAndUpdate(persona._id, updateData);
@@ -379,6 +382,144 @@ export class PersonaService {
     
     const persona = await Persona.findById(personaId);
     return persona;
+  }
+
+  /**
+   * Get all personas for a user
+   */
+  static async getAllPersonasForUser(userId: string): Promise<IPersona[]> {
+    await connectDB();
+    
+    const personas = await Persona.find({ userId });
+    return personas;
+  }
+
+  /**
+   * Get call session by call ID
+   */
+  static async getCallSessionByCallId(callId: string): Promise<ICallSession | null> {
+    await connectDB();
+    
+    const callSession = await CallSession.findOne({ callId }).populate('personaId');
+    return callSession;
+  }
+
+  /**
+   * Process universe building call and extract comprehensive personal data
+   */
+  static async processUniverseBuildingCall(callId: string): Promise<void> {
+    await connectDB();
+    
+    try {
+      // Get the call session
+      const callSession = await CallSession.findOne({ callId }).populate('personaId');
+      if (!callSession) {
+        throw new Error('Call session not found');
+      }
+
+      const persona = callSession.personaId as IPersona;
+      
+      // Extract comprehensive universe data using AI (now dynamic structure)
+      const universeData = await OpenAIService.extractUniverseData(callSession, persona);
+      
+      // Store the complete dynamic universe data
+      const updateData: any = {
+        $set: {
+          universeData: universeData, // Store the entire dynamic object
+          updatedAt: new Date()
+        }
+      };
+
+      // Try to extract some basic info if it exists in common formats
+      // This is flexible and won't break if the structure is different
+      const extractBasicInfo = (data: any) => {
+        const updates: any = {};
+        
+        // Try to find name in various possible locations
+        if (data.name) updates.name = data.name;
+        else if (data.personalIdentity?.fullName) updates.name = data.personalIdentity.fullName;
+        else if (data.personalIdentity?.name) updates.name = data.personalIdentity.name;
+        else if (data.identity?.name) updates.name = data.identity.name;
+        else if (data.personal?.name) updates.name = data.personal.name;
+        
+        return updates;
+      };
+
+      // Apply basic info extraction
+      const basicInfo = extractBasicInfo(universeData);
+      Object.assign(updateData.$set, basicInfo);
+
+      // Update the persona with the dynamic universe data
+      await Persona.findByIdAndUpdate(persona._id, updateData, { new: true });
+
+      // Update call session status
+      await CallSession.findOneAndUpdate(
+        { callId },
+        { 
+          $set: { 
+            status: 'completed',
+            universeDataExtracted: true,
+            updatedAt: new Date()
+          }
+        }
+      );
+
+      console.log(`Universe building call processed successfully for call ${callId}`);
+      
+    } catch (error) {
+      console.error('Error processing universe building call:', error);
+      
+      // Update call session with error status
+      await CallSession.findOneAndUpdate(
+        { callId },
+        { 
+          $set: { 
+            status: 'failed',
+            error: error instanceof Error ? error.message : 'Unknown error',
+            updatedAt: new Date()
+          }
+        }
+      );
+      
+      throw error;
+    }
+  }
+
+  /**
+   * Update call session with post-call insights
+   */
+  static async updateCallSessionInsights(
+    callId: string,
+    insights: {
+      keyTopicsDiscussed: string[];
+      emotionalBreakthroughs: string[];
+      copingStrategiesShared: string[];
+      followUpNeeded: boolean;
+      urgentConcerns: string[];
+      progressMade: string[];
+      recommendedNextSteps: string[];
+    }
+  ): Promise<ICallSession | null> {
+    await connectDB();
+    
+    const updateData = {
+      'postCallInsights.keyTopicsDiscussed': insights.keyTopicsDiscussed,
+      'postCallInsights.emotionalBreakthroughs': insights.emotionalBreakthroughs,
+      'postCallInsights.copingStrategiesShared': insights.copingStrategiesShared,
+      'postCallInsights.followUpNeeded': insights.followUpNeeded,
+      'postCallInsights.urgentConcerns': insights.urgentConcerns,
+      'postCallInsights.progressMade': insights.progressMade,
+      'postCallInsights.recommendedNextSteps': insights.recommendedNextSteps,
+      updatedAt: new Date()
+    };
+
+    const callSession = await CallSession.findOneAndUpdate(
+      { callId },
+      updateData,
+      { new: true }
+    );
+
+    return callSession;
   }
 }
 

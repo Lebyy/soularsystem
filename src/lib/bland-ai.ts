@@ -16,6 +16,7 @@ export interface CallRequest {
   record?: boolean;
   model?: BlandAI.ModelEnum;
   temperature?: number;
+  webhook?: string;
 }
 
 export interface CallResponse {
@@ -105,11 +106,12 @@ export class BlandAIService {
       if (request.firstSentence) callParams.firstSentence = request.firstSentence;
       if (request.waitForGreeting !== undefined) callParams.waitForGreeting = request.waitForGreeting;
       if (request.record !== undefined) callParams.record = request.record;
+      if (request.webhook) callParams.webhook = request.webhook;
 
       const response = await this.client.call(callParams);
       
       return {
-        status: 'success',
+        status: 'initiated',
         call_id: response.callId || '',
         message: 'Call initiated successfully'
       };
@@ -119,22 +121,36 @@ export class BlandAIService {
     }
   }
 
-  // Get call status - simplified implementation
+  // Get call status from Bland AI
   async getCallStatus(callId: string): Promise<CallStatusResponse> {
     try {
-      // For now, return a basic status structure
-      // The SDK might have different methods for retrieving call status
+      // Use the correct SDK method to get call details
+      const response = await this.client.calls.details(callId);
+      
       return {
-        status: 'completed',
+        status: response.queueStatus || 'in_progress',
+        call_id: callId,
+        to: response.to || '',
+        from: response.from || '',
+        call_length: response.callLength || 0,
+        recording_url: undefined, // Not available in CallDetailsResponse
+        summary: undefined, // Not available in CallDetailsResponse
+        transcript: response.transcripts ? response.transcripts.map(t => t.text).join(' ') : '',
+        concatenated_transcript: response.concatenatedTranscript,
+        created_at: response.createdAt ? response.createdAt.toISOString() : new Date().toISOString(),
+        completed_at: response.completed ? new Date().toISOString() : undefined,
+      };
+    } catch (error: any) {
+      console.error('Error getting call status:', error);
+      // For now, return a default in_progress status instead of throwing
+      return {
+        status: 'in_progress',
         call_id: callId,
         to: '',
         from: '',
         call_length: 0,
         created_at: new Date().toISOString(),
       };
-    } catch (error: any) {
-      console.error('Error getting call status:', error);
-      throw new Error(`Failed to get call status: ${error.message}`);
     }
   }
 
@@ -142,7 +158,7 @@ export class BlandAIService {
   async initiatePathwayCall(request: PathwayCallRequest): Promise<CallResponse> {
     try {
       // For now, just use the task field with pathway instructions
-      const pathwayTask = `${request.task || ''}\n\nConversational Pathway: ${request.pathway.name}\n${request.pathway.description}`;
+      const pathwayTask = `${request.task || ''}\n\nSolarSystem Cosmic Pathway: ${request.pathway.name}\n${request.pathway.description}\n\nRemember: You are part of the soularsystem platform, providing cosmic therapeutic support with universal wisdom and compassionate guidance.`;
       
       return await this.initiateCall({
         ...request,

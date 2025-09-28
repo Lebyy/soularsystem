@@ -10,12 +10,32 @@ import toast from 'react-hot-toast';
 import { PathwayCallInterface } from '@/components/pathway-call-interface';
 import PersonaDataManager from '@/components/dashboard/PersonaDataManager';
 
+interface UserInsights {
+  cosmicMetrics: {
+    emotionalResonance: number;
+    cosmicEnergy: 'Low' | 'Medium' | 'High';
+    auraStability: 'Unstable' | 'Stable' | 'Very Stable';
+    soulHarmony: number;
+  };
+  therapeuticGoals: Array<{
+    name: string;
+    description: string;
+    progress: number;
+    color: string;
+  }>;
+  totalCalls: number;
+  lastCallDate?: string;
+  overallProgress: number;
+}
+
 export default function Dashboard() {
   const { user, isLoaded } = useUser();
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [isCallActive, setIsCallActive] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [activeSection, setActiveSection] = useState('journey');
+  const [activeSection, setActiveSection] = useState('pathways');
+  const [userInsights, setUserInsights] = useState<UserInsights | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
   const [persona, setPersona] = useState<{
     id: number;
     name: string;
@@ -23,6 +43,50 @@ export default function Dashboard() {
     status: string;
     createdAt: string;
   } | null>(null);
+
+  const fetchUserInsights = async () => {
+    if (!user) return;
+    
+    setInsightsLoading(true);
+    try {
+      const response = await fetch('/api/user-insights');
+      const data = await response.json();
+      
+      if (data.success) {
+        setUserInsights(data.insights);
+      } else {
+        console.error('Failed to fetch user insights:', data.error);
+        // Set default values if API fails
+        setUserInsights({
+          cosmicMetrics: {
+            emotionalResonance: 0,
+            cosmicEnergy: 'Low',
+            auraStability: 'Unstable',
+            soulHarmony: 0
+          },
+          therapeuticGoals: [],
+          totalCalls: 0,
+          overallProgress: 0
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching user insights:', error);
+      // Set default values if API fails
+      setUserInsights({
+        cosmicMetrics: {
+          emotionalResonance: 0,
+          cosmicEnergy: 'Low',
+          auraStability: 'Unstable',
+          soulHarmony: 0
+        },
+        therapeuticGoals: [],
+        totalCalls: 0,
+        overallProgress: 0
+      });
+    } finally {
+      setInsightsLoading(false);
+    }
+  };
 
   useEffect(() => {
     // Check for saved theme preference or default to light mode
@@ -37,6 +101,12 @@ export default function Dashboard() {
       document.documentElement.classList.remove('dark');
     }
   }, []);
+
+  useEffect(() => {
+    if (isLoaded && user) {
+      fetchUserInsights();
+    }
+  }, [isLoaded, user]);
 
   const toggleDarkMode = () => {
     const newDarkMode = !isDarkMode;
@@ -156,7 +226,6 @@ export default function Dashboard() {
         <div className="flex justify-center px-6">
           <div className="flex space-x-1">
             {[
-              { id: 'journey', label: 'Cosmic Journey', icon: Star },
               { id: 'pathways', label: 'Therapeutic Pathways', icon: PhoneCall },
               { id: 'personas', label: 'Galactic Personas', icon: User },
               { id: 'insights', label: 'Soul Insights', icon: Brain },
@@ -182,78 +251,7 @@ export default function Dashboard() {
       {/* Main Content */}
       <div className="flex-1 overflow-auto">
         <div className="w-full p-6">
-          {activeSection === 'journey' && (
-            <div className="flex justify-center items-start min-h-full">
-              <div className="w-full max-w-2xl">
-                {/* Welcome Section */}
-                <div className="text-center mb-8">
-                  <h1 className="text-3xl font-bold mb-2 text-foreground font-head">
-                    Your Cosmic Dashboard ✨🌌
-                  </h1>
-                  <p className="text-muted-foreground">
-                    Navigate your soul's journey with AI-powered cosmic guidance
-                  </p>
-                </div>
 
-                {/* Main Call Interface */}
-                <div className="retro-card w-full">
-                  <div className="p-6 border-b-2 border-border text-center">
-                    <h2 className="text-xl font-bold text-foreground mb-2 font-head flex items-center justify-center gap-2">
-                      <Star className="w-6 h-6 text-primary" />
-                      Cosmic Voice Guidance
-                      <Sparkles className="w-6 h-6 text-primary" />
-                    </h2>
-                    <p className="text-muted-foreground">
-                      Connect with our AI-powered cosmic companion for soul guidance
-                    </p>
-                  </div>
-                  
-                  <div className="p-8">
-                    {!isCallActive ? (
-                      <div className="flex flex-col items-center text-center space-y-6">
-                        <div className="w-32 h-32 bg-primary border-4 border-border rounded-full flex items-center justify-center retro-shadow">
-                          <Star className="w-16 h-16 text-primary-foreground" />
-                        </div>
-                        <div className="space-y-2">
-                          <h3 className="text-2xl font-bold text-foreground font-head">Ready to Journey?</h3>
-                          <p className="text-muted-foreground">
-                            Begin your cosmic conversation with our AI soul companion
-                          </p>
-                        </div>
-                        
-                        <div className="w-full max-w-md">
-                          <Input
-                            type="tel"
-                            placeholder="Enter your cosmic connection number"
-                            value={phoneNumber}
-                            onChange={(e) => setPhoneNumber(e.target.value)}
-                            className="text-center text-lg font-head border-border focus:border-primary bg-background text-foreground w-full"
-                          />
-                        </div>
-                        
-                        <Button onClick={initiateCall} size="lg" className="px-12 retro-button">
-                          <Star className="w-5 h-5 mr-2" />
-                          Begin Journey
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="text-center py-12">
-                        <div className="w-24 h-24 bg-secondary border-4 border-border rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse retro-shadow">
-                          <Sparkles className="w-12 h-12 text-secondary-foreground" />
-                        </div>
-                        <h3 className="text-2xl font-bold text-foreground mb-2 font-head">Journey Active</h3>
-                        <p className="text-muted-foreground mb-6">You're connected with your cosmic guide</p>
-                        <Button onClick={endCall} variant="secondary" size="lg" className="bg-destructive hover:bg-destructive/90 text-destructive-foreground border-destructive">
-                          <MicOff className="w-5 h-5 mr-2" />
-                          End Journey
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
           {activeSection === 'pathways' && (
             <div className="flex justify-center items-start min-h-full">
@@ -297,59 +295,92 @@ export default function Dashboard() {
                   <Sparkles className="w-5 h-5 text-primary" />
                   Cosmic Energy Metrics
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="retro-card">
-                  <div className="p-6 text-center">
-                    <div className="w-12 h-12 bg-blue-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Brain className="w-6 h-6 text-white" />
-                    </div>
-                    <h3 className="text-lg font-bold text-foreground font-head mb-2">Emotional Resonance</h3>
-                    <p className="text-muted-foreground text-sm mb-3">
-                      Cosmic energy alignment with deep introspection
-                    </p>
-                    <div className="text-2xl font-bold text-primary">87%</div>
+                {insightsLoading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[1, 2, 3, 4].map((i) => (
+                      <div key={i} className="retro-card">
+                        <div className="p-6 text-center">
+                          <div className="w-12 h-12 bg-gray-300 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                            <div className="w-6 h-6 bg-gray-400 rounded"></div>
+                          </div>
+                          <div className="h-4 bg-gray-300 rounded mb-2 animate-pulse"></div>
+                          <div className="h-3 bg-gray-200 rounded mb-3 animate-pulse"></div>
+                          <div className="h-6 bg-gray-300 rounded animate-pulse"></div>
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div className="retro-card">
+                      <div className="p-6 text-center">
+                        <div className="w-12 h-12 bg-blue-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Brain className="w-6 h-6 text-white" />
+                        </div>
+                        <h3 className="text-lg font-bold text-foreground font-head mb-2">Emotional Resonance</h3>
+                        <p className="text-muted-foreground text-sm mb-3">
+                          Cosmic energy alignment with deep introspection
+                        </p>
+                        <div className="text-2xl font-bold text-primary">
+                          {userInsights?.cosmicMetrics.emotionalResonance || 0}%
+                        </div>
+                      </div>
+                    </div>
 
-                <div className="retro-card">
-                  <div className="p-6 text-center">
-                    <div className="w-12 h-12 bg-purple-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Zap className="w-6 h-6 text-white" />
+                    <div className="retro-card">
+                      <div className="p-6 text-center">
+                        <div className="w-12 h-12 bg-purple-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Zap className="w-6 h-6 text-white" />
+                        </div>
+                        <h3 className="text-lg font-bold text-foreground font-head mb-2">Cosmic Energy</h3>
+                        <p className="text-muted-foreground text-sm mb-3">
+                          High vibrational frequency for transformation
+                        </p>
+                        <div className={`text-2xl font-bold ${
+                          userInsights?.cosmicMetrics.cosmicEnergy === 'High' ? 'text-purple-500' :
+                          userInsights?.cosmicMetrics.cosmicEnergy === 'Medium' ? 'text-yellow-500' :
+                          'text-gray-500'
+                        }`}>
+                          {userInsights?.cosmicMetrics.cosmicEnergy || 'Low'}
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground font-head mb-2">Cosmic Energy</h3>
-                    <p className="text-muted-foreground text-sm mb-3">
-                      High vibrational frequency for transformation
-                    </p>
-                    <div className="text-2xl font-bold text-purple-500">High</div>
-                  </div>
-                </div>
 
-                <div className="retro-card">
-                  <div className="p-6 text-center">
-                    <div className="w-12 h-12 bg-green-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Shield className="w-6 h-6 text-white" />
+                    <div className="retro-card">
+                      <div className="p-6 text-center">
+                        <div className="w-12 h-12 bg-green-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Shield className="w-6 h-6 text-white" />
+                        </div>
+                        <h3 className="text-lg font-bold text-foreground font-head mb-2">Aura Stability</h3>
+                        <p className="text-muted-foreground text-sm mb-3">
+                          Strong protective barriers and resilience
+                        </p>
+                        <div className={`text-2xl font-bold ${
+                          userInsights?.cosmicMetrics.auraStability === 'Very Stable' ? 'text-green-500' :
+                          userInsights?.cosmicMetrics.auraStability === 'Stable' ? 'text-yellow-500' :
+                          'text-red-500'
+                        }`}>
+                          {userInsights?.cosmicMetrics.auraStability || 'Unstable'}
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground font-head mb-2">Aura Stability</h3>
-                    <p className="text-muted-foreground text-sm mb-3">
-                      Strong protective barriers and resilience
-                    </p>
-                    <div className="text-2xl font-bold text-green-500">Stable</div>
-                  </div>
-                </div>
 
-                <div className="retro-card">
-                  <div className="p-6 text-center">
-                    <div className="w-12 h-12 bg-orange-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Heart className="w-6 h-6 text-white" />
+                    <div className="retro-card">
+                      <div className="p-6 text-center">
+                        <div className="w-12 h-12 bg-orange-500 border-2 border-border rounded-full flex items-center justify-center mx-auto mb-4">
+                          <Heart className="w-6 h-6 text-white" />
+                        </div>
+                        <h3 className="text-lg font-bold text-foreground font-head mb-2">Soul Harmony</h3>
+                        <p className="text-muted-foreground text-sm mb-3">
+                          Balance between mind, body, and spirit
+                        </p>
+                        <div className="text-2xl font-bold text-orange-500">
+                          {userInsights?.cosmicMetrics.soulHarmony || 0}%
+                        </div>
+                      </div>
                     </div>
-                    <h3 className="text-lg font-bold text-foreground font-head mb-2">Soul Harmony</h3>
-                    <p className="text-muted-foreground text-sm mb-3">
-                      Balance between mind, body, and spirit
-                    </p>
-                    <div className="text-2xl font-bold text-orange-500">94%</div>
                   </div>
-                </div>
-                </div>
+                )}
               </div>
 
               {/* Therapeutic Goals Section */}
@@ -358,109 +389,68 @@ export default function Dashboard() {
                   <TrendingUp className="w-5 h-5 text-primary" />
                   Therapeutic Goals & Progress
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Anxiety Management</p>
-                          <p className="text-sm text-muted-foreground">Daily breathing exercises</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-green-500">78%</div>
+                {insightsLoading ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {[1, 2, 3, 4, 5, 6].map((i) => (
+                      <div key={i} className="retro-card">
+                        <div className="p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div className="flex-1">
+                              <div className="h-5 bg-gray-300 rounded mb-2 animate-pulse"></div>
+                              <div className="h-3 bg-gray-200 rounded animate-pulse"></div>
+                            </div>
+                            <div className="text-right ml-4">
+                              <div className="h-6 w-12 bg-gray-300 rounded animate-pulse"></div>
+                            </div>
+                          </div>
+                          <div className="w-full h-3 bg-border rounded-full overflow-hidden">
+                            <div className="h-full bg-gray-300 rounded-full animate-pulse"></div>
+                          </div>
                         </div>
                       </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-3/4 h-full bg-green-500 rounded-full transition-all duration-500" />
-                      </div>
-                    </div>
+                    ))}
                   </div>
-                  
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Self-Love Practice</p>
-                          <p className="text-sm text-muted-foreground">Positive affirmations</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-blue-500">65%</div>
+                ) : userInsights?.therapeuticGoals && userInsights.therapeuticGoals.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {userInsights.therapeuticGoals.map((goal, index) => (
+                      <div key={index} className="retro-card">
+                        <div className="p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <p className="font-bold text-foreground text-lg">{goal.name}</p>
+                              <p className="text-sm text-muted-foreground">{goal.description}</p>
+                            </div>
+                            <div className="text-right">
+                              <div className={`text-2xl font-bold ${goal.color}`}>{goal.progress}%</div>
+                            </div>
+                          </div>
+                          <div className="w-full h-3 bg-border rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full ${goal.color.replace('text-', 'bg-')} rounded-full transition-all duration-500`}
+                              style={{ width: `${goal.progress}%` }}
+                            />
+                          </div>
                         </div>
                       </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-2/3 h-full bg-blue-500 rounded-full transition-all duration-500" />
-                      </div>
-                    </div>
+                    ))}
                   </div>
-
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Spiritual Connection</p>
-                          <p className="text-sm text-muted-foreground">Meditation & mindfulness</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-purple-500">92%</div>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-full h-full bg-purple-500 rounded-full transition-all duration-500" />
-                      </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <TrendingUp className="w-8 h-8 text-gray-400" />
                     </div>
+                    <h4 className="text-lg font-bold text-foreground mb-2">No Therapeutic Goals Yet</h4>
+                    <p className="text-muted-foreground mb-4">
+                      Start your journey by having conversations with our AI therapists to establish personalized goals.
+                    </p>
+                    <Button 
+                      onClick={() => setActiveSection('pathways')}
+                      className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      Begin Your Journey
+                    </Button>
                   </div>
-
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Emotional Intelligence</p>
-                          <p className="text-sm text-muted-foreground">Understanding & processing feelings</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-indigo-500">83%</div>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-5/6 h-full bg-indigo-500 rounded-full transition-all duration-500" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Stress Resilience</p>
-                          <p className="text-sm text-muted-foreground">Coping with life challenges</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-teal-500">71%</div>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-3/4 h-full bg-teal-500 rounded-full transition-all duration-500" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="retro-card">
-                    <div className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="font-bold text-foreground text-lg">Creative Expression</p>
-                          <p className="text-sm text-muted-foreground">Artistic & creative outlets</p>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-2xl font-bold text-pink-500">89%</div>
-                        </div>
-                      </div>
-                      <div className="w-full h-3 bg-border rounded-full overflow-hidden">
-                        <div className="w-5/6 h-full bg-pink-500 rounded-full transition-all duration-500" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* Section Separator */}
